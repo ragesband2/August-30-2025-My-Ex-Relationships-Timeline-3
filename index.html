@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ex Relationships Timeline</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        th {
+            background: rgba(255,255,255,0.2);
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ex-row {
+            transition: all 0.5s ease;
+        }
+
+        .ex-row.clicked {
+            transform: scale(1.02);
+            background: rgba(255,215,0,0.3);
+            box-shadow: 0 0 20px rgba(255,215,0,0.5);
+        }
+
+        .image-container {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            background: rgba(0,0,0,0.9);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 80%;
+            max-height: 80%;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 10px;
+            filter: hue-rotate(0deg) saturate(100%) brightness(100%);
+            transition: filter 2s ease-in-out;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+        }
+
+        .text-overlay {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1001;
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 80%;
+            max-height: 80%;
+            overflow-y: auto;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        /* Color cycling animation */
+        @keyframes colorCycle {
+            0% { filter: hue-rotate(0deg) saturate(150%) brightness(110%); }
+            25% { filter: hue-rotate(90deg) saturate(200%) brightness(120%); }
+            50% { filter: hue-rotate(180deg) saturate(250%) brightness(130%); }
+            75% { filter: hue-rotate(270deg) saturate(200%) brightness(120%); }
+            100% { filter: hue-rotate(360deg) saturate(150%) brightness(110%); }
+        }
+
+        .color-cycling {
+            animation: colorCycle 2s infinite;
+        }
+
+        /* Glow effect */
+        .glow-effect {
+            box-shadow: 0 0 20px currentColor;
+            animation: glowPulse 1.5s infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            from { box-shadow: 0 0 10px currentColor; }
+            to { box-shadow: 0 0 30px currentColor; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Ex Relationships Timeline</h1>
+        
+        <div class="table-container">
+            <table id="exTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ex Number</th>
+                        <th>Period</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Ex data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Image Overlay -->
+    <div class="overlay" id="overlay"></div>
+    <div class="image-container" id="imageContainer">
+        <button class="close-btn" onclick="closeImage()">&times;</button>
+        <img id="exImage" src="" alt="Ex Relationship Memory">
+    </div>
+
+    <!-- Text Overlay -->
+    <div class="text-overlay" id="textOverlay">
+        <button class="close-btn" onclick="closeText()">&times;</button>
+        <div id="textContent"></div>
+    </div>
+
+    <script>
+        // Ex data from your story
+        const exData = [
+            {
+                number: 1,
+                period: "Grade 9",
+                description: "Senior High Grade 12 - LPU",
+                details: "Self love phase, immature graduation"
+            },
+            {
+                number: 2,
+                period: "College",
+                description: "LPU Nursing student",
+                details: "50/50 risk, couldn't move on from previous ex"
+            },
+            {
+                number: 3,
+                period: "3rd Year College",
+                description: "Whiskey incident at Alfonso",
+                details: "Closed door immediately after confession"
+            },
+            {
+                number: 4,
+                period: "Freedom Wall",
+                description: "Bullied experience",
+                details: "No forever, 50/50 situation"
+            },
+            {
+                number: 5,
+                period: "Intramuros",
+                description: "Third party complications",
+                details: "Couldn't decide between two people"
+            },
+            {
+                number: 6,
+                period: "Lavanderia",
+                description: "PLM Nursing student",
+                details: "Rushed confession, dangerous situation"
+            },
+            {
+                number: 7,
+                period: "UE",
+                description: "Friendzoned situation",
+                details: "Stranger in SM Manila"
+            },
+            {
+                number: 8,
+                period: "Z-Axis Party",
+                description: "4th Year 2nd Sem",
+                details: "Bigamy concept, final letter Z"
+            },
+            {
+                number: 9,
+                period: "Future Plan",
+                description: "Age 30+ Polygamy Era",
+                details: "Thyroid cancer survivor, 100 girlfriends goal"
+            },
+            {
+                number: 10,
+                period: "Current",
+                description: "Monogamy to Polygamy transition",
+                details: "Bucket list experiences, third party considerations"
+            }
+        ];
+
+        // Populate table
+        function populateTable() {
+            const tbody = document.querySelector('#exTable tbody');
+            
+            exData.forEach((ex, index) => {
+                const row = document.createElement('tr');
+                row.className = 'ex-row';
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${ex.number}th Ex</td>
+                    <td>${ex.period}</td>
+                    <td>${ex.description}</td>
+                    <td><button class="view-btn">View Details</button></td>
+                `;
+                
+                row.addEventListener('click', () => handleRowClick(ex));
+                tbody.appendChild(row);
+            });
+        }
+
+        // Handle row click
+        function handleRowClick(ex) {
+            const row = event.target.closest('.ex-row');
+            row.classList.add('clicked');
+            
+            setTimeout(() => {
+                showImage(ex);
+                showText(ex);
+                startVoiceOver(ex);
+            }, 500);
+        }
+
+        // Show image overlay
+        function showImage(ex) {
+            const overlay = document.getElementById('overlay');
+            const container = document.getElementById('imageContainer');
+            const img = document.getElementById('exImage');
+            
+            // Placeholder image with ex-specific seed
+            img.src = `https://picsum.photos/seed/ex${ex.number}/800/600.jpg`;
+            img.classList.add('color-cycling');
+            
+            overlay.style.display = 'block';
+            container.style.display = 'block';
+        }
+
+        // Close image overlay
+        function closeImage() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('imageContainer').style.display = 'none';
+            document.getElementById('exImage').classList.remove('color-cycling');
+        }
+
+        // Show text overlay
+        function showText(ex) {
+            const overlay = document.getElementById('textOverlay');
+            const content = document.getElementById('textContent');
+            
+            content.innerHTML = `
+                <h2>Ex ${ex.number}: ${ex.period}</h2>
+                <p><strong>Description:</strong> ${ex.description}</p>
+                <p><strong>Details:</strong> ${ex.details}</p>
+                <p><em>"${getRandomQuote()}"</em></p>
+            `;
+            
+            overlay.style.display = 'block';
+        }
+
+        // Close text overlay
+        function closeText() {
+            document.getElementById('textOverlay').style.display = 'none';
+        }
+
+        // Start voice over
+        function startVoiceOver(ex) {
+            // Using Web Speech API for voice synthesis
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(`Ex number ${ex.number}. Period: ${ex.period}. Description: ${ex.description}. Details: ${ex.details}`);
+                utterance.rate = 0.8;
+                utterance.pitch = 1.2;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Get random quote related to relationships
+        function getRandomQuote() {
+            const quotes = [
+                "Love is patient, love is kind...",
+                "The heart wants what it wants...",
+                "Better to have loved and lost...",
+                "Sometimes goodbye is the only way...",
+                "Hearts will never be practical..."
+            ];
+            return quotes[Math.floor(Math.random() * quotes.length)];
+        }
+
+        // Initialize table when page loads
+        document.addEventListener('DOMContentLoaded', populateTable);
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeImage();
+                closeText();
+            }
+        });
+    </script>
+</body>
+</html>
